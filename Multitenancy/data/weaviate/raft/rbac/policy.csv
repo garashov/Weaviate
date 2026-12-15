@@ -1,0 +1,19 @@
+p, role:client_domusai, schema/collections/Domusai_.*/shards/#, C, schema
+p, role:client_domusai, schema/collections/Domusai_.*/shards/#, U, schema
+p, role:client_domusai, schema/collections/Domusai_.*/shards/#, R, schema
+p, role:client_domusai, schema/collections/Domusai_.*/shards/#, D, schema
+p, role:client_domusai, data/collections/Domusai_.*/shards/.*/objects/.*, U, data
+p, role:client_domusai, data/collections/Domusai_.*/shards/.*/objects/.*, D, data
+p, role:client_domusai, data/collections/Domusai_.*/shards/.*/objects/.*, R, data
+p, role:client_domusai, data/collections/Domusai_.*/shards/.*/objects/.*, C, data
+p, role:client_domusai, schema/collections/Domusai_.*/shards/.*, D, schema
+p, role:client_domusai, schema/collections/Domusai_.*/shards/.*, R, schema
+p, role:client_domusai, schema/collections/Domusai_.*/shards/.*, C, schema
+p, role:client_domusai, schema/collections/Domusai_.*/shards/.*, U, schema
+p, role:viewer, *, R, *
+p, role:admin, *, (C)|(R)|(U)|(D)|(A), *
+p, role:root, *, (C)|(R)|(U)|(D)|(A), *
+p, role:read-only, *, R, *
+g, db:wv_internal_empty, role:client_domusai
+g, db:root-admin, role:root
+g, db:svc_domusai, role:client_domusai

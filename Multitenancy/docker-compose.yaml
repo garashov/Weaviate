@@ -1,0 +1,54 @@
+name: docker-compose-weaviate-multitenancy
+
+# Weaviate with API-key authentication + RBAC enabled.
+#
+# NOTE on version: RBAC requires Weaviate >= 1.29 (GA, preview from 1.28).
+# The API-based dynamic user management used by infra/provision_client.py
+# (client.users.db.create/list_all/delete) requires Weaviate >= 1.30 --
+# 1.29 only supports static users via AUTHENTICATION_APIKEY_USERS env vars,
+# which is NOT self-serve and would need a container restart per client.
+# We pin to >= 1.38 because versions before 1.38.0 had a patched
+# privilege-escalation bug in RBAC role assignment (CVE-2026-59093).
+# The sibling "Intro" project in this repo uses 1.25.7, which does NOT
+# support RBAC at all -- do not reuse that compose file for multitenancy work.
+
+services:
+  weaviate:
+    command:
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --scheme
+      - http
+    image: semitechnologies/weaviate:1.38.2
+    ports:
+      - "8080:8080"
+      - "50051:50051"
+    volumes:
+      - ./data/weaviate:/var/lib/weaviate
+    restart: on-failure:0
+    environment:
+      QUERY_DEFAULTS_LIMIT: 25
+      PERSISTENCE_DATA_PATH: "/var/lib/weaviate"
+      DEFAULT_VECTORIZER_MODULE: "none"
+      CLUSTER_HOSTNAME: "node1"
+
+      # --- Authentication: API keys only, anonymous access OFF ---
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "false"
+      AUTHENTICATION_APIKEY_ENABLED: "true"
+      # Required for infra/provision_client.py's client.users.db.create(...) calls
+      # (dynamic, API-created users) to work at all -- without this, user
+      # creation fails with "db user management is not enabled".
+      AUTHENTICATION_DB_USERS_ENABLED: "true"
+      # Root/admin key used only by infra scripts to manage roles/users/tenants.
+      # Set ROOT_API_KEY in your .env (see .env.example). Never hand this key
+      # to client teams.
+      AUTHENTICATION_APIKEY_ALLOWED_KEYS: "${ROOT_API_KEY}"
+      AUTHENTICATION_APIKEY_USERS: "root-admin"
+
+      # --- RBAC ---
+      AUTHORIZATION_RBAC_ENABLED: "true"
+      # Binds the "root-admin" static-API-key user to Weaviate's built-in root role,
+      # which can create collections, roles, users, and tenants.
+      AUTHORIZATION_RBAC_ROOT_USERS: "root-admin"

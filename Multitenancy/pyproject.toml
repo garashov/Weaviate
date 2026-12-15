@@ -1,0 +1,16 @@
+[project]
+name = "weaviate-multitenancy"
+version = "0.1.0"
+description = "Infra scripts and usage examples for multi-tenant Weaviate (prefix-based namespaces and shared-collection tenants)"
+authors = [
+    {name = "Elnur Garashov",email = "garashovelnur@gmail.com"}
+]
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "weaviate-client (>=4.11.1,<5.0.0)",
+    "python-dotenv (>=1.0.1,<2.0.0)"
+]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
