@@ -2,15 +2,12 @@ name: docker-compose-weaviate-multitenancy
 
 # Weaviate with API-key authentication + RBAC enabled.
 #
-# NOTE on version: RBAC requires Weaviate >= 1.29 (GA, preview from 1.28).
-# The API-based dynamic user management used by infra/provision_client.py
-# (client.users.db.create/list_all/delete) requires Weaviate >= 1.30 --
-# 1.29 only supports static users via AUTHENTICATION_APIKEY_USERS env vars,
-# which is NOT self-serve and would need a container restart per client.
-# We pin to >= 1.38 because versions before 1.38.0 had a patched
-# privilege-escalation bug in RBAC role assignment (CVE-2026-59093).
-# The sibling "Intro" project in this repo uses 1.25.7, which does NOT
-# support RBAC at all -- do not reuse that compose file for multitenancy work.
+# Version: requires Weaviate >= 1.30 (dynamic user management API used by
+# infra/provision_client.py) and >= 1.38 (CVE-2026-59093 RBAC fix).
+# Image pulled from cr.weaviate.io (Weaviate's own registry), which is what
+# their current docs use -- Docker Hub no longer publishes plain "X.Y.Z" tags.
+# The sibling "Intro" project uses 1.25.7, which has no RBAC -- don't reuse
+# that compose file here.
 
 services:
   weaviate:
@@ -21,7 +18,7 @@ services:
       - "8080"
       - --scheme
       - http
-    image: semitechnologies/weaviate:1.38.2
+    image: cr.weaviate.io/semitechnologies/weaviate:1.41.3
     ports:
       - "8080:8080"
       - "50051:50051"
@@ -31,7 +28,6 @@ services:
     environment:
       QUERY_DEFAULTS_LIMIT: 25
       PERSISTENCE_DATA_PATH: "/var/lib/weaviate"
-      DEFAULT_VECTORIZER_MODULE: "none"
       CLUSTER_HOSTNAME: "node1"
 
       # --- Authentication: API keys only, anonymous access OFF ---

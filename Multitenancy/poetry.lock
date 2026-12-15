@@ -747,4 +747,4 @@ grpc-web = ["weaviate-client-web ; sys_platform == \"emscripten\""]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<3.13"
-content-hash = "5e1755a3ace59d0bd3cb5333a2a937a7525c161508e90b813f55f4dac42aa060"
+content-hash = "c704d66d1a6e9c4c10fe6c46323cd954356560fc7d14c283a35a0f170ea70262"
