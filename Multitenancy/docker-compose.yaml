@@ -3,7 +3,7 @@ name: docker-compose-weaviate-multitenancy
 # Weaviate with API-key authentication + RBAC enabled.
 #
 # Version: requires Weaviate >= 1.30 (dynamic user management API used by
-# infra/provision_client.py) and >= 1.38 (CVE-2026-59093 RBAC fix).
+# infra/provision_client.sh) and >= 1.38 (CVE-2026-59093 RBAC fix).
 # Image pulled from cr.weaviate.io (Weaviate's own registry), which is what
 # their current docs use -- Docker Hub no longer publishes plain "X.Y.Z" tags.
 # The sibling "Intro" project uses 1.25.7, which has no RBAC -- don't reuse
@@ -33,9 +33,9 @@ services:
       # --- Authentication: API keys only, anonymous access OFF ---
       AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "false"
       AUTHENTICATION_APIKEY_ENABLED: "true"
-      # Required for infra/provision_client.py's client.users.db.create(...) calls
-      # (dynamic, API-created users) to work at all -- without this, user
-      # creation fails with "db user management is not enabled".
+      # Required for infra/provision_client.sh's dynamic (API-created) user
+      # creation to work at all -- without this, it fails with
+      # "db user management is not enabled".
       AUTHENTICATION_DB_USERS_ENABLED: "true"
       # Root/admin key used only by infra scripts to manage roles/users/tenants.
       # Set ROOT_API_KEY in your .env (see .env.example). Never hand this key

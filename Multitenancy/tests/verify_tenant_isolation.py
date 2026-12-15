@@ -19,7 +19,8 @@ Usage:
 
 What it checks:
     1. [SETUP] Creates a fresh multi-tenant collection and two tenants in it
-       (via infra/provision_tenant.py's own logic, exercising that code path)
+       (using the same permission shapes as infra/provision_tenant.sh, kept
+       in sync via tests/_helpers.py)
     2. [POSITIVE] tenant A's key can insert/read data in its own tenant
     3. [NEGATIVE] tenant A's key is REJECTED reading tenant B's data in the
        SAME collection (the core tenant-model promise: isolation is enforced
@@ -32,6 +33,7 @@ What it checks:
 Exits non-zero if any check fails.
 """
 
+import os
 import secrets
 import sys
 
@@ -40,9 +42,12 @@ from weaviate.classes.init import Auth
 from weaviate.classes.config import Configure, Property, DataType
 from weaviate.exceptions import WeaviateInvalidInputError, UnexpectedStatusCodeError, InsufficientPermissionsError
 
-sys.path.insert(0, "infra")
-from common import connect_as_root  # noqa: E402
-from provision_tenant import build_permissions, tenant_role_name  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _helpers import (  # noqa: E402
+    connect_as_root,
+    tenant_role_name,
+    build_tenant_permissions as build_permissions,
+)
 
 
 PASS = "PASS"

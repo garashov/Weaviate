@@ -2,7 +2,7 @@
 CLIENT TEAM REFERENCE EXAMPLE -- prefix/namespace model.
 
 This is what a client/project team runs with THEIR OWN credentials, once
-infra has provisioned them (see infra/provision_client.py). No further
+infra has provisioned them (see infra/provision_client.sh). No further
 infra/admin involvement is needed from this point on: this script's
 `collections.create(...)` call below is exactly how the client creates any
 new collection they need, whenever they need it.

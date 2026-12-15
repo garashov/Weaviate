@@ -1,7 +1,7 @@
 """
 DEPROVISIONING VERIFICATION SCRIPT.
 
-Proves that offboarding a client (infra/deprovision_client.py) actually does
+Proves that offboarding a client (infra/deprovision_client.sh) actually does
 what it claims: revokes the client's credentials immediately, with the
 "keep data" and "delete data" modes both behaving as documented.
 
@@ -31,6 +31,7 @@ What it checks:
 Exits non-zero if any check fails.
 """
 
+import os
 import secrets
 import sys
 
@@ -44,15 +45,15 @@ from weaviate.exceptions import (
     AuthenticationFailedError,
 )
 
-sys.path.insert(0, "infra")
-from common import (  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _helpers import (  # noqa: E402
     connect_as_root,
     collection_prefix,
     collection_name_prefix_literal,
     role_name,
     user_id,
+    build_client_permissions as build_permissions,
 )
-from provision_client import build_permissions  # noqa: E402
 
 
 PASS = "PASS"

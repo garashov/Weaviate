@@ -2,8 +2,8 @@
 CLIENT TEAM REFERENCE EXAMPLE -- shared-collection/tenant model.
 
 Use this style only for a collection infra told you is shared (e.g.
-"Documents"), where you were onboarded via infra/provision_tenant.py rather
-than infra/provision_client.py. You do NOT create collections in this model;
+"Documents"), where you were onboarded via infra/provision_tenant.sh rather
+than infra/provision_client.sh. You do NOT create collections in this model;
 you were given a tenant name to always pass on every call.
 
 Set:

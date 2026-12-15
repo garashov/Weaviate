@@ -15,8 +15,8 @@ Usage:
 from weaviate.classes.config import Configure, Property, DataType
 
 import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "infra"))
-from common import connect_as_root  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests"))
+from _helpers import connect_as_root  # noqa: E402
 
 
 def main():

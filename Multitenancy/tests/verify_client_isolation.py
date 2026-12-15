@@ -34,6 +34,7 @@ Exits non-zero if any check fails, so it can be wired into CI.
 """
 
 import argparse
+import os
 import secrets
 import sys
 
@@ -42,15 +43,15 @@ from weaviate.classes.init import Auth
 from weaviate.classes.config import Property, DataType
 from weaviate.exceptions import WeaviateInvalidInputError, UnexpectedStatusCodeError, InsufficientPermissionsError
 
-sys.path.insert(0, "infra")
-from common import (  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _helpers import (  # noqa: E402
     connect_as_root,
     validate_client_name,
     collection_prefix,
     role_name,
     user_id,
+    build_client_permissions as build_permissions,
 )
-from provision_client import build_permissions  # noqa: E402
 
 
 PASS = "PASS"
