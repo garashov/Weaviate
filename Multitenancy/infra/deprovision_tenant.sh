@@ -33,7 +33,7 @@ if [[ -z "${COLLECTION}" || -z "${CLIENT}" ]]; then
   exit 1
 fi
 
-CLIENT_NAME="$(validate_client_name "${CLIENT}")"
+CLIENT_NAME="$(validate_existing_client_name "${CLIENT}")"
 TENANT="${CLIENT_NAME}"  # matches provision_tenant.sh's 1:1 naming
 ROLE="tenant_${COLLECTION}_${CLIENT_NAME}"
 USER="$(user_id "${CLIENT_NAME}")"

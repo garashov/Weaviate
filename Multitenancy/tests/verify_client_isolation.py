@@ -21,12 +21,14 @@ What it checks:
     2. [POSITIVE] domusai's key can insert and query data in it
     3. [NEGATIVE] domusai's key is REJECTED creating a collection outside its prefix
     4. [NEGATIVE] domusai's key is REJECTED reading a collection that belongs
-       to a second, throwaway client ('verify_other_<random>') provisioned
-       just for this test
+       to a second, throwaway client ('<client>verify<random>', chosen so the
+       two names share their beginning) provisioned just for this test
     5. [NEGATIVE] the second client's key is REJECTED reading domusai's collection
     6. [NEGATIVE] a read-only role (--access read-only) is REJECTED writing data,
        but CAN still read -- proves the access-level flag actually does something
-    7. Cleans up everything it created (both clients' test collections, the
+    7. [NEGATIVE] a client name containing an underscore is refused, because
+       '<client>_x' would fall inside '<client>_*'
+    8. Cleans up everything it created (both clients' test collections, the
        read-only test collection, and all throwaway roles/users) -- does NOT
        touch any pre-existing collections or clients.
 
@@ -102,10 +104,19 @@ def main():
     args = parser.parse_args()
 
     client_a = validate_client_name(args.client)
-    client_b = f"verifyother{secrets.token_hex(3)}"  # throwaway, always fresh
+    # Throwaway, always fresh. Starts with client A's name on purpose: this is the
+    # closest two valid names can get, so it would expose a prefix overlap.
+    client_b = f"{client_a}verify{secrets.token_hex(3)}"
 
     results = []
     root = connect_as_root()
+
+    # NEGATIVE: a name that would nest inside client A's prefix must be refused.
+    try:
+        validate_client_name("acme_eu")
+        results.append(report("Client name containing '_' is REFUSED", False, "name was accepted"))
+    except SystemExit:
+        results.append(report("Client name containing '_' is REFUSED", True))
 
     # Look up client A's existing API key is NOT possible (keys aren't retrievable
     # after creation) -- so this script asks for it, or re-provisions a fresh

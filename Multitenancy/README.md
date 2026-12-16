@@ -33,6 +33,13 @@ row-level (object-level) isolation instead of separate collections per client.
 
 You will likely use the prefix model by default and the tenant model only for shared-schema services.
 
+**Client names cannot contain underscores** (lowercase letters and digits only, e.g.
+`acmeeu`, not `acme_eu`). The underscore marks the end of the prefix: if `acme` and
+`acme_eu` both existed, `acme`'s permission on `Acme_*` would also cover `Acme_eu_*`.
+The provisioning scripts refuse such names. Clients created before this rule can still
+be offboarded or have their key rotated, but `acme` keeps access to `acme_eu`'s data
+until one of the two is migrated to a new name.
+
 **One Weaviate quirk to know:** Weaviate always capitalizes the first letter of every
 collection name internally (e.g. a collection created as `acme_orders` is stored and
 returned by the API as `Acme_orders`), regardless of the case you create it with. The

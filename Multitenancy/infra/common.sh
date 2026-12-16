@@ -54,16 +54,34 @@ done
 
 # --- Naming convention -------------------------------------------------------
 
-CLIENT_NAME_RE='^[a-z][a-z0-9_]{1,30}$'
+CLIENT_NAME_RE='^[a-z][a-z0-9]{1,30}$'
+# Names accepted before underscores were banned. Only for managing clients that
+# already exist (offboarding, key rotation) -- never for provisioning.
+LEGACY_CLIENT_NAME_RE='^[a-z][a-z0-9_]{1,30}$'
 
 validate_client_name() {
   # Enforce a safe, predictable client identifier: lowercase, starts with a
-  # letter, alphanumeric/underscore only. This is what becomes the collection
-  # prefix, so keep it strict -- a bad name here is a security boundary bug,
-  # not just a cosmetic one.
+  # letter, alphanumeric only. This is what becomes the collection prefix, so
+  # keep it strict -- a bad name here is a security boundary bug, not just a
+  # cosmetic one.
+  #
+  # Underscores are NOT allowed: "_" is the separator that ends the prefix.
+  # If both "acme" and "acme_eu" existed, acme's "Acme_*" permission would
+  # also match "Acme_eu_*" and give acme full access to acme_eu's data.
   local client="$1"
   if [[ ! "${client}" =~ ${CLIENT_NAME_RE} ]]; then
-    echo "Invalid client name '${client}'. Must match ${CLIENT_NAME_RE} (lowercase letters, numbers, underscores, starting with a letter)." >&2
+    echo "Invalid client name '${client}'. Must match ${CLIENT_NAME_RE} (lowercase letters and numbers only, starting with a letter; no underscores, they would break isolation between clients)." >&2
+    exit 1
+  fi
+  echo "${client}"
+}
+
+validate_existing_client_name() {
+  # Like validate_client_name, but also accepts legacy names containing
+  # underscores, so those clients can still be offboarded or have keys rotated.
+  local client="$1"
+  if [[ ! "${client}" =~ ${LEGACY_CLIENT_NAME_RE} ]]; then
+    echo "Invalid client name '${client}'. Must match ${LEGACY_CLIENT_NAME_RE}." >&2
     exit 1
   fi
   echo "${client}"
