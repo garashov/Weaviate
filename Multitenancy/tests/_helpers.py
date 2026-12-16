@@ -27,14 +27,16 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-CLIENT_NAME_RE = re.compile(r"^[a-z][a-z0-9_]{1,30}$")
+# No underscores: "_" ends the prefix, so "acme" would also match "acme_eu".
+# See infra/common.sh's validate_client_name() for the full explanation.
+CLIENT_NAME_RE = re.compile(r"^[a-z][a-z0-9]{1,30}$")
 
 
 def validate_client_name(client: str) -> str:
-    if not CLIENT_NAME_RE.match(client):
+    if not CLIENT_NAME_RE.fullmatch(client):
         sys.exit(
             f"Invalid client name '{client}'. Must match {CLIENT_NAME_RE.pattern} "
-            "(lowercase letters, numbers, underscores, starting with a letter)."
+            "(lowercase letters and numbers only, starting with a letter; no underscores)."
         )
     return client
 

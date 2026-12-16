@@ -29,7 +29,7 @@ if [[ -z "${CLIENT}" ]]; then
   exit 1
 fi
 
-CLIENT_NAME="$(validate_client_name "${CLIENT}")"
+CLIENT_NAME="$(validate_existing_client_name "${CLIENT}")"
 # NOTE: Weaviate always capitalizes the first letter of stored collection
 # names, so the literal prefix used for manual string matching below must
 # match that capitalization, not the raw lowercase client name.
@@ -38,6 +38,23 @@ ROLE="$(role_name "${CLIENT_NAME}")"
 USER="$(user_id "${CLIENT_NAME}")"
 
 if [[ "${DELETE_DATA}" == "true" ]]; then
+  # Legacy names could contain underscores, so another client's collections may
+  # fall under this prefix (e.g. "acme" also matches "acme_eu"). Never delete
+  # those: stop before changing anything.
+  ALL_ROLE_NAMES="$(list_all_role_names)"
+  OVERLAPPING=()
+  while IFS= read -r name; do
+    if [[ "${name}" == "${ROLE}_"* ]]; then
+      OVERLAPPING+=("${name#client_}")
+    fi
+  done <<<"${ALL_ROLE_NAMES}"
+  if [[ ${#OVERLAPPING[@]} -gt 0 ]]; then
+    echo "Refusing --delete-data: prefix '${PREFIX_LITERAL}' also covers other client(s): ${OVERLAPPING[*]}" >&2
+    echo "Nothing was changed. Run without --delete-data to revoke access only," >&2
+    echo "or migrate/offboard those clients first." >&2
+    exit 1
+  fi
+
   mapfile -t ALL_COLLECTIONS < <(list_all_collection_names)
   TO_DELETE=()
   for name in "${ALL_COLLECTIONS[@]}"; do

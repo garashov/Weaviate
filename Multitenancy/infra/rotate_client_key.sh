@@ -27,7 +27,7 @@ if [[ -z "${CLIENT}" ]]; then
   exit 1
 fi
 
-CLIENT_NAME="$(validate_client_name "${CLIENT}")"
+CLIENT_NAME="$(validate_existing_client_name "${CLIENT}")"
 USER="$(user_id "${CLIENT_NAME}")"
 
 if ! user_exists "${USER}" >/dev/null 2>&1; then
